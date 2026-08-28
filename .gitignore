@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+backend/chroma_db/
+__pycache__/
+*.py[cod]

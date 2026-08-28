@@ -1,0 +1,5 @@
+{
+  "name": "LawGPT",
+  "description": "An AI legal chatbot with agentic workflow and privacy-first document analysis using embeddings for sensitive data protection.",
+  "requestFramePermissions": []
+}
