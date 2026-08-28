@@ -2,8 +2,9 @@ import React, { useState, useRef } from 'react';
 import { Upload, FileText, X, Loader2 } from 'lucide-react';
 import { LegalDocument } from '../types';
 import { cn } from '../lib/utils';
-import { PrivacyService } from '../services/privacyService';
 import { motion } from 'motion/react';
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 interface DocumentUploadProps {
   onUpload: (doc: LegalDocument) => void;
@@ -15,37 +16,39 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({ onUpload }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processFile = async (file: File) => {
-    if (!file.type.includes('text') && !file.name.endsWith('.pdf') && !file.name.endsWith('.doc')) {
-      // For this demo, we mainly handle text-like content
-      // In a real app, we'd use a PDF parser
-    }
-
     setIsProcessing(true);
-    
-    // Simulate reading file
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const content = e.target?.result as string;
-      
-      // Artificial delay for "Agentic Workflow" simulation
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      const report = PrivacyService.analyzeAndRedact(content);
-      
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch(`${API_URL}/api/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Document upload failed.');
+
       const doc: LegalDocument = {
-        id: Math.random().toString(36).substring(7),
-        name: file.name,
-        content: content,
+        id: data.doc_id,
+        name: data.filename || file.name,
+        content: '',
         type: file.type,
         size: file.size,
         uploadDate: Date.now(),
-        privacyReport: report
+        privacyReport: {
+          piiFound: data.pii_protected || 0,
+          types: data.pii_types || [],
+          anonymizedContent: '',
+          embeddingStatus: 'ready',
+        },
       };
 
-      setIsProcessing(false);
       onUpload(doc);
-    };
-    reader.readAsText(file);
+    } catch (error) {
+      console.error('Document upload error:', error);
+      window.alert(error instanceof Error ? error.message : 'Document upload failed.');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {

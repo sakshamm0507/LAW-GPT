@@ -50,9 +50,11 @@ Browser -> React/Vite -> FastAPI
    GEMINI_API_KEY=your_gemini_api_key
    MONGO_URI=mongodb://localhost:27017/
    ENCRYPTION_KEY=your_fernet_key
+   VITE_API_URL=http://localhost:8000
    ```
 
    `GOOGLE_API_KEY` may be used instead of `GEMINI_API_KEY` by the backend.
+   Set `VITE_API_URL` to the public backend URL when deploying the frontend.
    Generate a Fernet key with:
 
    ```powershell

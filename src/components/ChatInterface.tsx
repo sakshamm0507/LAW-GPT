@@ -43,21 +43,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({ activeDoc }) => {
     setInput('');
     setIsLoading(true);
 
-    const systemInstruction = `
-      You are LawGPT, a professional legal AI assistant. 
-      You help users understand legal documents, identify risks, and provide insights.
-      Always maintain a professional, objective, and helpful tone.
-      ${activeDoc ? `You are currently analyzing the document: "${activeDoc.name}".` : "No document is currently uploaded. Ask the user to upload one if they need analysis."}
-      
-      Privacy Protocol:
-      You do not have access to raw sensitive data (SSNs, Credit Cards). These are replaced by [EMBEDDING_REF_...]. 
-      You should explain that you are analyzing the contextual meaning of these fields without seeing the actual values to protect user privacy.
-    `;
-
-    const response = await GeminiService.chat(
-      messages.concat(userMessage).map(m => ({ role: m.role, content: m.content })),
-      systemInstruction
-    );
+    const response = await GeminiService.chat(input, activeDoc?.id);
 
     const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),

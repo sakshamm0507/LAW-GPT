@@ -90,7 +90,8 @@ async def upload_document(file: UploadFile = File(...)):
             "doc_id": doc_id,
             "filename": file.filename,
             "chunks_created": num_chunks,
-            "pii_protected": len(pii_map)
+            "pii_protected": len(pii_map),
+            "pii_types": sorted({key.rsplit("_", 1)[0].strip("[]").lower() for key in pii_map}),
         }
         
     except HTTPException:
