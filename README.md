@@ -67,13 +67,7 @@ Browser -> React/Vite -> FastAPI
    pip install -r backend\requirements.txt
    ```
 
-4. Start both services on Windows:
-
-   ```powershell
-   .\start.bat
-   ```
-
-   Or start them separately:
+4. Start the services separately:
 
    ```powershell
    # Terminal 1
